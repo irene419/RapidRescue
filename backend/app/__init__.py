@@ -1,13 +1,23 @@
 from flask import Flask, jsonify
 from flask_cors import CORS
+from werkzeug.middleware.proxy_fix import ProxyFix
 
-from .config import Config
+from .config import Config, check_production
 from .extensions import db, jwt, limiter
 
 
-def create_app():
+def create_app(overrides=None):
     app = Flask(__name__)
     app.config.from_object(Config)
+    if overrides:
+        app.config.update(overrides)
+
+    if app.config["APP_ENV"] == "production":
+        check_production(app.config)
+
+    if app.config["PROXY_COUNT"]:
+        n = app.config["PROXY_COUNT"]
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=n, x_proto=n)
 
     db.init_app(app)
     jwt.init_app(app)
@@ -16,8 +26,11 @@ def create_app():
         app,
         resources={r"/api/*": {"origins": app.config["FRONTEND_ORIGIN"]}},
         supports_credentials=True,
+        methods=["GET", "POST", "PATCH"],
+        allow_headers=["Content-Type", "X-CSRF-TOKEN"],
     )
 
+    from . import tokens  # noqa: F401  (registers the revoked token table and check)
     from .admin import bp as admin_bp
     from .auth import bp as auth_bp
     from .cli import create_admin
@@ -34,6 +47,10 @@ def create_app():
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["Cache-Control"] = "no-store"
+        # The API only returns JSON, so it never needs to load anything
+        response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
+        if app.config["JWT_COOKIE_SECURE"]:
+            response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
         return response
 
     @app.errorhandler(404)
@@ -57,6 +74,6 @@ def create_app():
         return jsonify(error="Something went wrong."), 500
 
     with app.app_context():
-        db.create_all()
+        db.create_all()  # also creates the new revoked_tokens table
 
     return app
