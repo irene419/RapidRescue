@@ -68,6 +68,9 @@ class EmergencyReport(db.Model):
     created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
     updated_at = db.Column(db.DateTime, nullable=False, default=utcnow, onupdate=utcnow)
 
+    # Lets admin endpoints read report.user.name and report.user.email
+    user = db.relationship("User")
+
     def to_dict(self, include_user=False):
         data = {
             "reference": self.reference,
