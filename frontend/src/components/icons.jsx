@@ -124,3 +124,31 @@ export const DotsIcon = (p) => (
     <circle cx="19" cy="12" r="1.3" />
   </Icon>
 )
+
+export const GridIcon = (p) => (
+  <Icon {...p}>
+    <rect x="3" y="3" width="7" height="7" rx="1.5" />
+    <rect x="14" y="3" width="7" height="7" rx="1.5" />
+    <rect x="3" y="14" width="7" height="7" rx="1.5" />
+    <rect x="14" y="14" width="7" height="7" rx="1.5" />
+  </Icon>
+)
+
+export const MenuIcon = (p) => (
+  <Icon {...p}>
+    <path d="M4 6h16M4 12h16M4 18h16" />
+  </Icon>
+)
+
+export const LogoutIcon = (p) => (
+  <Icon {...p}>
+    <path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9" />
+  </Icon>
+)
+
+export const ClockIcon = (p) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </Icon>
+)
