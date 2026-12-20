@@ -20,6 +20,19 @@ api.interceptors.request.use((config) => {
   return config
 })
 
+// If the session expired or was revoked, go back to sign in
+api.interceptors.response.use(
+  (res) => res,
+  (err) => {
+    const url = err.config?.url || ''
+    const expired = err.response?.status === 401 && !url.startsWith('/auth/')
+    if (expired && window.location.pathname !== '/welcome') {
+      window.location.assign('/welcome')
+    }
+    return Promise.reject(err)
+  },
+)
+
 // Turns an API error into a readable message
 export function getErrorMessage(err, fallback = 'Something went wrong. Please try again.') {
   const data = err.response?.data
