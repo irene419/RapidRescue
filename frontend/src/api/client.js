@@ -33,12 +33,21 @@ api.interceptors.response.use(
   },
 )
 
-// Turns an API error into a readable message
+// Always returns a plain string, whatever the server sent back
 export function getErrorMessage(err, fallback = 'Something went wrong. Please try again.') {
   const data = err.response?.data
-  if (data?.errors) return Object.values(data.errors)[0]
-  if (data?.error) return data.error
+  const pick = (value) => (typeof value === 'string' && value ? value : null)
+
+  if (data && typeof data === 'object') {
+    if (data.errors && typeof data.errors === 'object') {
+      const first = pick(Object.values(data.errors)[0])
+      if (first) return first
+    }
+    const direct = pick(data.error) || pick(data.msg) || pick(data.message)
+    if (direct) return direct
+  }
   if (err.response?.status === 429) return 'Too many attempts. Please wait a moment.'
+  if (err.response?.status >= 500) return 'The server is having trouble. Please try again soon.'
   return fallback
 }
 
