@@ -111,7 +111,3 @@ one proxy, and serve the frontend and API from the same domain.
 - Does not contact real emergency services and has no live responder tracking
 - Location is shown as coordinates, with no address lookup
 - Rate limits use in-memory storage, so use Redis for multiple servers
-
-## Screenshots
-
-Add screenshots of the welcome, home, report, status, map and admin screens here.
