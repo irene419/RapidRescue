@@ -13,17 +13,21 @@ def _require(name):
     return value
 
 
-# Hosted databases often give "postgres://", but SQLAlchemy needs "postgresql://"
-_database_url = os.environ.get("DATABASE_URL", "sqlite:///rapidrescue.db").strip()
-if _database_url.startswith("postgres://"):
-    _database_url = _database_url.replace("postgres://", "postgresql://", 1)
+def _database_url():
+    url = os.environ.get("DATABASE_URL", "sqlite:///rapidrescue.db").strip()
+    # Hosted databases give "postgres://" or "postgresql://", but we installed
+    # psycopg2, so name that driver explicitly.
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg2://" + url[len(prefix):]
+    return url
 
 
 class Config:
     APP_ENV = os.environ.get("APP_ENV", "development")
     SECRET_KEY = _require("SECRET_KEY")
     JWT_SECRET_KEY = _require("JWT_SECRET_KEY")
-    SQLALCHEMY_DATABASE_URI = _database_url
+    SQLALCHEMY_DATABASE_URI = _database_url()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {
         "pool_pre_ping": True,  # test a connection before using it
